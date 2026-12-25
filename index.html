@@ -48,7 +48,8 @@ header button:hover:enabled{background:var(--deep2)}
 #print span{position:relative}#bar{position:absolute;inset:0 auto 0 0;width:0;background:#e09f00}
 #save,#view{background:var(--deep2);color:#fff;flex:none}#act #print{flex:0 1 250px;padding:8px 6px}
 #busy{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:99px;font-size:.9rem;white-space:nowrap;display:flex;gap:10px;align-items:center}
-#busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #fff5;border-top-color:var(--go);animation:s 1s linear infinite}
+#busy button{min-height:36px;padding:4px 14px;border-radius:99px;background:#fff;color:var(--ink);font-size:.86rem}
+#busy::before{flex:none;content:"";width:14px;height:14px;border-radius:50%;border:2px solid #fff5;border-top-color:var(--go);animation:s 1s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
 #panel{grid-area:panel;background:var(--card);border-radius:18px 18px 0 0;overflow:auto;padding:16px 16px 24px;overscroll-behavior:contain}
 #panel h2{font-size:1.12rem;margin:0 0 10px;letter-spacing:-.01em}
@@ -118,6 +119,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 <header><h1>M02 Zeichner</h1>
 <button id="undo" aria-label="Rückgängig" title="Rückgängig"><svg class="i"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
 <button id="redo" aria-label="Wiederholen" title="Wiederholen"><svg class="i"><path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+<button id="clear" aria-label="Löschen und neu anfangen" title="Löschen und neu anfangen"><svg class="i"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></button>
 <button id="chip"><i></i><span>Verbinden</span></button></header>
 <main id="stage" aria-label="Vorschau"><div id="slot"></div>
 <div id="scroll"><div id="wrap"><canvas id="out" width="384" height="384" tabindex="0" role="img" aria-label="Druckvorschau. Ausgewählte Sticker mit den Pfeiltasten verschieben, mit Entf löschen."></canvas><div id="empty">Wähle eine Vorlage oder füge ein Foto hinzu.</div><div id="gx" hidden></div><div id="gy" hidden></div><div id="mark"><div id="knob"></div></div></div></div>
@@ -131,7 +133,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 <dialog id="pv" aria-labelledby="pvT"><div id="pvHead"><h2 id="pvT">So kommt es raus</h2><p id="pvSize" class="hint"></p><div class="chips" id="pvMode"></div></div>
 <div id="pvDesk" tabindex="0" aria-label="Druckvorschau, scrollbar"><div id="pvRow"><canvas id="pvPaper" role="img" aria-label="Simulierter Ausdruck"></canvas><div id="coin">1 €</div></div>
 <div id="cal" hidden><div id="card">Kurze Seite einer Bankkarte hier anlegen</div></div></div>
-<div id="pvFoot"><label class="f" id="calL" hidden>Balken so breit wie die kurze Kartenseite ziehen<input type="range" id="calR" min="2.5" max="9" step="0.02"></label><p class="hint" id="pvHint"></p><div id="pvBT"><div class="row" style="margin-top:0"><label class="f" style="margin:0">Druckstärke<select id="dens"><option value="1">Leicht</option><option value="2">Mittel</option><option value="4">Kräftig</option></select></label><label class="f" style="margin:0">Kopien<select id="copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label></div><label class="f">Druckmethode (nur ändern, wenn nichts gedruckt wird)<select id="meth"><option value="1">Art 1</option><option value="2">Art 2</option><option value="3">Art 3</option><option value="4">Art 4</option><option value="5">Art 5</option><option value="6">Art 6</option></select></label><button id="diagBtn" class="link">Drucker-Diagnose: nichts wird gedruckt?</button><button id="test" class="link">Testdruck: alle drei Stärken vergleichen</button></div><button id="kiBtn" class="link">KI-Test: KI zeichnet nicht?</button><div class="row"><button id="pvNo">Zurück</button><button class="dark" id="pvGo">Drucken</button></div></div></dialog>
+<div id="pvFoot"><label class="f" id="calL" hidden>Balken so breit wie die kurze Kartenseite ziehen<input type="range" id="calR" min="2.5" max="9" step="0.02"></label><p class="hint" id="pvHint"></p><div id="pvBT"><div class="row" style="margin-top:0"><label class="f" style="margin:0">Druckstärke<select id="dens"><option value="1">Leicht</option><option value="2">Mittel</option><option value="4">Kräftig</option></select></label><label class="f" style="margin:0">Kopien<select id="copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label></div><label class="f">Druckmethode (nur ändern, wenn nichts gedruckt wird)<select id="meth"><option value="1">Art 1</option><option value="2">Art 2</option><option value="3">Art 3</option><option value="4">Art 4</option><option value="5">Art 5</option><option value="6">Art 6</option></select></label><button id="diagBtn" class="link">Drucker-Diagnose: nichts wird gedruckt?</button><div class="row"><label class="f" style="margin:0">Rand zum Abreißen<select id="feed"><option value="2">Knapp</option><option value="4">Normal</option><option value="6">Viel</option></select></label></div><label class="ck"><input type="checkbox" id="trim">Leere Ränder abschneiden (spart Papier)</label><button id="test" class="link">Testdruck: alle drei Stärken vergleichen</button></div><button id="kiBtn" class="link">KI-Test: KI zeichnet nicht?</button><div class="row"><button id="pvNo">Zurück</button><button class="dark" id="pvGo">Drucken</button></div></div></dialog>
 <dialog id="crop" aria-labelledby="ct"><h2 id="ct">Zuschneiden</h2><div id="cwrap"><canvas id="cropImg"></canvas><div id="cbox" tabindex="0" role="group" aria-label="Ausschnitt. Pfeiltasten verschieben, mit Umschalt ändern sie die Größe."><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><div class="chips" id="ratios"></div><div class="row"><button id="cFace">Auf Gesicht</button><button id="cRot">Drehen</button><button id="cFlip">Spiegeln</button><button id="cAll">Ganzes Bild</button></div><div class="row"><button id="cNo">Abbrechen</button><button class="dark" id="cOk">Übernehmen</button></div></dialog>
 <dialog id="diag" aria-labelledby="dT" style="width:min(94vw,520px)"><h2 id="dT" style="margin:0 0 6px;font-size:1.12rem">Drucker-Diagnose</h2><p class="hint">Es werden sechs Sendearten probiert, das dauert etwa 30 Sekunden. Art 1 druckt 1 Kästchen, Art 6 druckt 6.</p><textarea id="dLog" readonly rows="9" style="width:100%;font-size:.78rem"></textarea><label class="f">Welche Anzahl Kästchen ist angekommen?<select id="dWay"><option value="0">Bitte wählen</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label><div class="row"><button id="dCopy">Protokoll kopieren</button><button id="dClose">Schließen</button></div></dialog>
 <dialog id="ki" aria-labelledby="kT" style="width:min(94vw,520px)"><h2 id="kT" style="margin:0 0 6px;font-size:1.12rem">KI-Test</h2><p class="hint">Dauert am Handy bis zu ein paar Minuten. Lass die App dabei offen.</p><textarea id="kLog" readonly rows="10" style="width:100%;font-size:.78rem"></textarea><label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kLite" style="width:auto">Sparmodus (weniger Speicher, etwas einfachere Zeichnung)</label><div class="row"><button id="kCopy">Protokoll kopieren</button><button id="kClose">Schließen</button></div></dialog>
@@ -2507,12 +2509,12 @@ const today=()=>new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-di
 
 // ---------- Zustand, Rückgängig ----------
 const IMG={}; // id -> {el,src}
-const fresh=()=>({tpl:'frei',f:{},items:[],photo:null,shots:[],cast:[],turn:0,mir:false,crop:null,bg:false,filter:'',neg:false,oval:false,face:true,cari:2,style:'comic',detail:1.2,amount:50,bright:0});
+const fresh=()=>({tpl:'frei',f:{},items:[],photo:null,shots:[],cast:[],turn:0,mir:false,crop:null,bg:false,filter:'',neg:false,oval:false,face:true,cari:2,style:'photo',detail:1.2,amount:50,bright:0});
 let S=fresh(),sel=null,tab='vorlagen',hist=[],hi=-1,commitT=0,base=null;
 function commit(now){clearTimeout(commitT);const go=()=>{commitT=0;const j=JSON.stringify(S);if(j===hist[hi])return;hist=hist.slice(0,hi+1).slice(-60);hist.push(j);hi=hist.length-1;btns();autosave();};now?go():commitT=setTimeout(go,450);}
 function btns(){$('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1;}
 function step(d){if(commitT)commit(true);if(!hist[hi+d])return;hi+=d;S=JSON.parse(hist[hi]);sel=null;btns();panel();build();autosave();}
-$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
+$('clear').onclick=()=>clearAll();$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 let autoT=0,ready=false;const usedImgs=()=>Object.fromEntries([S.photo,...S.shots,...S.cast,...S.items.map(i=>i.id)].filter(i=>i&&IMG[i]).map(i=>[i,IMG[i].src]));
 const safeState=()=>{const o=JSON.parse(JSON.stringify(S));if(o.f.qr)delete o.f.qr.pw;return JSON.stringify(o);}; // WLAN-Passwort nie speichern
 async function flush(){clearTimeout(autoT);autoT=0;if(!ready)return;try{await tx('readwrite',q=>q.put({id:'_auto',s:safeState(),img:usedImgs()}));}catch(e){}}
@@ -2533,33 +2535,35 @@ const unpack=async id=>new Uint8Array(await new Response(new Blob([await part(id
 addEventListener('online',()=>{if(Object.keys(bad).length){for(const k in bad)delete bad[k];build();}});
 // Bis zu zwei Rechenprozesse nebeneinander, wenn das Gerät genug Kerne und Speicher hat
 // Am Handy: nur ein Rechenprozess mit nur einem Modell, sonst geht der Speicher aus
-const MOBILE=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent),POOL=[],PMAX=!MOBILE&&(navigator.hardwareConcurrency||2)>=4&&(navigator.deviceMemory||4)>=4?2:1;let wcode=null,wbin=null,kiErr='';
-function kiReset(){for(const p of POOL)if(p.w){p.w.terminate();p.w=null;p.has={};}}
+const MOBILE=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent),POOL=[],PMAX=!MOBILE&&(navigator.hardwareConcurrency||2)>=4&&(navigator.deviceMemory||4)>=4?2:1;let wcode=null,wbin=null,kiErr='',gen=0;
+function kiReset(){for(const p of POOL.splice(0))if(p.w){p.w.terminate();p.w.no?.(new Error('abgebrochen'));}}
+function kiCancel(){gen++;kiReset();aiQ=Promise.resolve();aiWait.clear();try{localStorage.removeItem('m02run');}catch(e){}if(AI[S.style])S.style='photo';S.bg=false;busy();panel();build();commit(true);toast('KI abgebrochen');}
 const WSRC=`
 ;let se={};onmessage=async e=>{const m=e.data;try{
  if(m.wasm){const u=URL.createObjectURL(new Blob([m.wasm],{type:'application/wasm'}));ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':u,'ort-wasm.wasm':u};return postMessage({ok:1});}
  if(m.model){se[m.name]=await ort.InferenceSession.create(m.model,{executionProviders:['wasm']});return postMessage({ok:1});}
  const r=await se[m.name].run({[m.input]:new ort.Tensor('float32',m.px,m.dims)}),o={};for(const k in r)o[k]=r[k].data;postMessage({out:o});
 }catch(x){postMessage({err:String(x&&x.message||x)});}};`;
-const ask=(w,m,t)=>new Promise((ok,no)=>{w.onmessage=e=>e.data.err?no(new Error(e.data.err)):ok(e.data);w.onerror=e=>no(new Error(e.message));w.postMessage(m,t||[]);});
+const ask=(w,m,t)=>new Promise((ok,no)=>{w.no=no;w.onmessage=e=>e.data.err?no(new Error(e.data.err)):ok(e.data);w.onerror=e=>no(new Error(e.message));w.postMessage(m,t||[]);});
 async function aiRun(name,input,px,dims){
   let p=POOL.find(q=>!q.n&&q.has[name])||POOL.find(q=>!q.n);
   if(!p&&POOL.length<PMAX){p={n:0,has:{},w:null,chain:Promise.resolve()};POOL.push(p);}
   if(!p)p=POOL.reduce((a,b)=>b.n<a.n?b:a);p.n++;
-  const go=async()=>{try{
+  const g0=gen,live=()=>{if(g0!==gen)throw new Error('abgebrochen');};
+  const go=async()=>{try{live();
     if(MOBILE&&p.w&&!p.has[name]){p.w.terminate();p.w=null;p.has={};}
-    if(!p.w){wbin=wbin||await unpack('wasm');const wasm=wbin;wcode=wcode||new TextDecoder().decode(await unpack('ort'));const w=new Worker(URL.createObjectURL(new Blob([wcode+WSRC],{type:'text/javascript'})));try{await ask(w,{wasm});}catch(e){w.terminate();throw e;}p.w=w;}
-    if(!p.has[name]){const model=await unpack('m-'+name);await ask(p.w,{model,name},[model.buffer]);p.has[name]=1;}
+    if(!p.w){wbin=wbin||await unpack('wasm');const wasm=wbin;wcode=wcode||new TextDecoder().decode(await unpack('ort'));const w=new Worker(URL.createObjectURL(new Blob([wcode+WSRC],{type:'text/javascript'})));try{live();p.w=w;await ask(w,{wasm});}catch(e){w.terminate();p.w=null;throw e;}}
+    if(!p.has[name]){const model=await unpack('m-'+name);live();await ask(p.w,{model,name},[model.buffer]);p.has[name]=1;}
     return (await ask(p.w,{name,input,px,dims})).out;
   }catch(e){kiErr=name+': '+(e.message||e);if(p.w){p.w.terminate();p.w=null;p.has={};}throw e;}finally{p.n--;}};
   const v=p.chain.then(go);p.chain=v.catch(()=>{});return v;}
 // Jede Aufgabe wird einmal berechnet; bis dahin kommt null zurück
 function later(kind,key,fn,msg){key=kind+'|'+key;if(aiCache.has(key)){const v=aiCache.get(key);aiCache.delete(key);aiCache.set(key,v);return v;}
   if(bad[kind]||aiWait.has(key))return null;aiWait.set(key,kind);busy();
-  aiQ=aiQ.then(async()=>{const run='m02run';try{localStorage.setItem(run,kind);}catch(e){}
-    try{let v;try{v=await fn();}catch(e){if(kind!=='ki'||prefs.lite)throw e;console.error(e);prefs.lite=1;savePrefs();kiReset();painted.clear();toast('Wenig Speicher: KI läuft jetzt im Sparmodus');v=await fn();}
-      if(aiCache.size>30)aiCache.delete(aiCache.keys().next().value);aiCache.set(key,v);}catch(e){console.error(e);bad[kind]=1;toast(msg,'Details',kiTest);}
-    try{localStorage.removeItem(run);}catch(e){}
+  const g=gen;aiQ=aiQ.then(async()=>{if(g!==gen)return;const run='m02run';try{localStorage.setItem(run,kind);}catch(e){}
+    try{let v;try{v=await fn();}catch(e){if(g!==gen||kind!=='ki'||prefs.lite)throw e;console.error(e);prefs.lite=1;savePrefs();kiReset();painted.clear();toast('Wenig Speicher: KI läuft jetzt im Sparmodus');v=await fn();}
+      if(aiCache.size>30)aiCache.delete(aiCache.keys().next().value);if(g===gen)aiCache.set(key,v);}catch(e){if(g!==gen)return;console.error(e);bad[kind]=1;toast(msg,'Details',kiTest);}
+    if(g!==gen)return;try{localStorage.removeItem(run);}catch(e){}
     build();await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));aiWait.delete(key);busy();});return null;}
 const rd2=o=>({willReadFrequently:true});
 function planes(c,n,f){const p=c.getContext('2d',rd2()).getImageData(0,0,n,n).data,N=n*n,t=new Float32Array(N*3);for(let i=0;i<N;i++)for(let k=0;k<3;k++)t[k*N+i]=f(p[i*4+k],k);return t;}
@@ -2657,7 +2661,7 @@ async function paint512(c){if(prefs.lite)return c;const o=(await aiRun('paint','
 function feather(src,sx,sy,n){const v=el('canvas',{width:n,height:n}),y=v.getContext('2d',rd2());y.drawImage(src,sx,sy,n,n,0,0,n,n);return v;}
 function mask0(v){const n=v.width,y=v.getContext('2d'),g=y.createRadialGradient(n/2,n/2,n*.36,n/2,n/2,n*.485);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');y.globalCompositeOperation='destination-in';y.fillStyle=g;y.fillRect(0,0,n,n);y.globalCompositeOperation='source-over';return v;}
 async function paintAll(src,key,lvl){key+='|'+(lvl||0);if(painted.has(key))return painted.get(key);
-  let faces=[];if(!bad.face)try{faces=await findFaces(src);if(lvl&&faces.some(f=>f.p)){src=exaggerate(src,faces,lvl);faces=await findFaces(src);}}catch(e){console.error(e);bad.face=1;}
+  let faces=[];const g1=gen;if(!bad.face)try{faces=await findFaces(src);if(lvl&&faces.some(f=>f.p)){src=exaggerate(src,faces,lvl);faces=await findFaces(src);}}catch(e){if(g1!==gen)throw e;console.error(e);bad.face=1;}
   const k=512/Math.max(src.width,src.height),w=Math.max(1,Math.round(src.width*k)),h=Math.max(1,Math.round(src.height*k)),ox=(512-w)>>1,oy=(512-h)>>1,c=el('canvas',{width:512,height:512}),x=c.getContext('2d',rd2());x.imageSmoothingQuality='high';x.drawImage(src,ox,oy,w,h);
   if(ox){x.drawImage(c,ox+1,0,1,512,0,0,ox+1,512);x.drawImage(c,ox+w-2,0,1,512,ox+w-1,0,513-ox-w,512);}
   if(oy){x.drawImage(c,0,oy+1,512,1,0,0,512,oy+1);x.drawImage(c,0,oy+h-2,512,1,0,oy+h-1,512,513-oy-h);}
@@ -2706,7 +2710,7 @@ function faceLines(x,f,w,oy,k){const P=i=>[f.p[i][0]*w,f.p[i][1]*w+oy],D=(a,b)=>
   for(const l of nl)s(l.p.map(U),l.w);
   if(needN)for(const h of f.nose.holes){const [X,Y]=U([h.x,h.y]);x.beginPath();x.ellipse(X,Y,Math.max(1.3,h.r1*w),Math.max(1,h.r2*w),h.th,0,7);x.fill();}
 }
-function busy(){const n=aiWait.size;$('busy').hidden=!n;$('busy').textContent=[...aiWait.values()].includes('ki')?(n>1?`KI zeichnet, noch ${n} Schritte`:'KI zeichnet dein Foto'):'Hintergrund wird entfernt';$('print').disabled=$('save').disabled=$('view').disabled=!!n;}
+function busy(){const n=aiWait.size,b=$('busy');b.hidden=!n;if(n){if(!b.firstElementChild)b.append(el('span'),el('button',{textContent:'Abbrechen',onclick:kiCancel}));b.firstElementChild.textContent=[...aiWait.values()].includes('ki')?(n>1?`KI zeichnet, noch ${n} Schritte`:'KI zeichnet dein Foto'):'Hintergrund wird entfernt';}$('print').disabled=$('save').disabled=$('view').disabled=!!n;}
 
 // ---------- Foto in Schwarz-Weiß ----------
 const pc=new Map();
@@ -2948,7 +2952,7 @@ function form(P,t){const v=fields(S,S.tpl),set=(k,x)=>{(S.f[S.tpl]=S.f[S.tpl]||{
 const STY={comic:['KI-Comic','kräftige Linien'],portrait:['KI-Porträt','Linien mit Schatten'],manga:['KI-Manga','Schwarz und Rasterpunkte'],cari:['KI-Karikatur','große Augen, großer Kopf'],linol:['KI-Linolschnitt','wie gedruckt, viel Schwarz'],sketch:['KI-Skizze','feine Zeichnung'],color:['Ausmalbild','ruhige, dicke Konturen'],photo:['Foto'],pencil:['Bleistift'],lines:['Linien'],dots:['Punktraster'],hatch:['Schraffur'],stamp:['Stempel'],pixel:['Pixel']};
 function fotoPanel(P){const t=TPL[S.tpl],mk=t.shots?'shots':t.cast&&S.cast.length&&fields(S,S.tpl).m==='eigene'?'cast':'',has=mk?S[mk].length:S.photo,all=()=>{panel();build();commit(true);};
   P.append(el('h2',{textContent:has?'Foto bearbeiten':'Foto hinzufügen'}));
-  if(!has)P.append(el('p',{className:'hint',textContent:'Aus deinem Foto wird eine Zeichnung. Es bleibt dabei auf deinem Gerät.'}));
+  if(!has)P.append(el('p',{className:'hint',textContent:'Nach dem Auswählen tippst du auf einen KI-Stil, erst dann rechnet die KI. Das Foto bleibt auf deinem Gerät.'}));
   P.append(el('div',{className:'row'},el('button',{className:has?'':'dark',textContent:has&&!mk?'Anderes Foto':'Foto wählen',onclick:()=>$('file').click()}),el('button',{textContent:'Fotoautomat',onclick:booth})));
   if(!has)return;
   if(!t.p&&!mk){P.append(el('p',{className:'hint',textContent:`„${t.n}“ hat keinen Platz für ein Foto.`}),el('button',{textContent:'Auf freier Fläche zeigen',onclick:()=>{useTpl('frei');}}));return;}
@@ -2964,9 +2968,9 @@ function fotoPanel(P){const t=TPL[S.tpl],mk=t.shots?'shots':t.cast&&S.cast.lengt
   ck('Oval ausschneiden','oval');ck('Schwarz und Weiß tauschen','neg');P=fold('Drehen, spiegeln, ausschneiden');Q.append(P);
   P.append(el('div',{className:'row'},el('button',{textContent:'Drehen',onclick:()=>{rot(S);all();}}),el('button',{textContent:'Spiegeln',onclick:()=>{flip(S);all();}}),mk?'':el('button',{textContent:'Als Sticker ausschneiden',onclick:toSticker}),el('button',{textContent:mk?'Fotos entfernen':'Foto entfernen',onclick:()=>{mk?S[mk]=[]:S.photo=null;all();toast('Entfernt','Rückgängig',()=>step(-1));}})));}
 const rot=o=>{o.turn=(o.turn+(o.mir?3:1))%4;if(o.crop){const [x,y,w,h]=o.crop;o.crop=[1-y-h,x,h,w];}},flip=o=>{o.mir=!o.mir;if(o.crop){const [x,y,w,h]=o.crop;o.crop=[1-x-w,y,w,h];}};
-async function until(f){for(let v;;){v=f();if(v)return v;await aiQ;await wait(30);if(bad.bg)return null;}}
+async function until(f){const g=gen;for(let v;;){if(g!==gen)return null;v=f();if(v)return v;await aiQ;await wait(30);if(bad.bg)return null;}}
 async function toSticker(){const st={...S,bg:true,oval:false,neg:false},id=S.photo,m=await until(()=>{const g=geo(st,id);return maskOf(g.key,g.c);});if(!m)return;
-  await until(()=>!AI[st.style]||bad.ki||aiImage(prep(st,id),st.style,st.cari||2));const c=photo(st,id,360,540),o=el('canvas',{width:c.width,height:c.height}),x=o.getContext('2d'),full=360*prep(st,id).c.height/prep(st,id).c.width;x.drawImage(m,0,(c.height-full)/2,360,full);x.globalCompositeOperation='source-in';x.drawImage(c,0,0);
+  if(!await until(()=>!AI[st.style]||bad.ki||aiImage(prep(st,id),st.style,st.cari||2)))return;const c=photo(st,id,360,540),o=el('canvas',{width:c.width,height:c.height}),x=o.getContext('2d'),full=360*prep(st,id).c.height/prep(st,id).c.width;x.drawImage(m,0,(c.height-full)/2,360,full);x.globalCompositeOperation='source-in';x.drawImage(c,0,0);
   add({k:'i',id:await loadImg(o.toDataURL()),s:220});toast('Als Sticker eingefügt. Das Original-Foto liegt noch darunter.','Foto entfernen',()=>{S.photo=null;panel();build();commit(true);});}
 
 // ---------- Zuschneiden ----------
@@ -2999,7 +3003,7 @@ function stickerPanel(P){
   P.append(c,g,el('p',{className:'hint',textContent:'Auf dem Papier ziehen zum Verschieben. Der runde Griff ändert Größe und Drehung.'}));}
 function credits(P){const d=el('details',{},el('summary',{textContent:'Quellen und Lizenzen'}));const p=el('p',{className:'hint'});p.innerHTML='Sticker: <a href="https://openmoji.org/">OpenMoji</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, mit weißem Rand versehen. KI-Zeichnung: <a href="https://github.com/carolineec/informative-drawings">Informative Drawings</a>, © 2022 Caroline Chan, MIT; ONNX-Fassung von Kazuhito Takahashi, MIT. KI-Malerei: <a href="https://github.com/bryandlee/animegan2-pytorch">animegan2-pytorch</a>, © 2021 Bryan Lee, MIT. Gesichtserkennung: <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, © The MediaPipe Authors, <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>, nach ONNX umgewandelt. Hintergrund: <a href="https://github.com/xuebinqin/U-2-Net">U²-Net</a>, © Xuebin Qin u. a., Apache 2.0, Gewichte verkleinert. KI-Laufzeit: ONNX Runtime Web, © Microsoft, MIT. QR-Codes: qrcode-generator, © Kazuhiko Arase, MIT. Schriften: Figtree, Lora, Caveat und Courier Prime, <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.';d.append(p);const l=el('pre',{className:'hint',style:'white-space:pre-wrap;font-size:.75rem'});l.textContent=$('mit').textContent;d.append(l);P.append(d);}
 
-function clearAll(){S=fresh();sel=null;panel();build();commit(true);toast('Leeres Blatt','Rückgängig',()=>step(-1));}
+function clearAll(){if(aiWait.size)kiCancel();S=fresh();sel=null;tab='vorlagen';panel();build();commit(true);toast('Leeres Blatt','Rückgängig',()=>step(-1));}
 let installEv=null;const PWA=true,standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(tab==='entwuerfe')panel();});
 if(PWA&&'serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let go=false;navigator.serviceWorker.register('sw.js').then(g=>{const w=n=>n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller&&had)toast('Neue Version verfügbar','Laden',async()=>{go=true;await flush();n.postMessage('los');});if(n.state==='activated'&&!had)toast('Bereit, auch ohne Internet');});w(g.installing);g.addEventListener('updatefound',()=>w(g.installing));}).catch(console.error);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(go)location.reload();});}
@@ -3015,7 +3019,7 @@ async function draftPanel(P){
   P.append(el('div',{className:'row'},el('button',{textContent:'Leer anfangen',onclick:clearAll})),el('h3',{textContent:'App'}));
   if(installEv)P.append(el('button',{className:'dark',textContent:'Als App installieren',onclick:async()=>{installEv.prompt();await installEv.userChoice;installEv=null;panel();}}));
   else P.append(el('p',{className:'hint',textContent:standalone?'Du nutzt die installierte App.':PWA?'Installieren: Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.':'Das ist die Browser-Datei. Alle Funktionen stecken in dieser einen Datei.'}));
-  P.append(el('p',{className:'hint',textContent:'Version 2.4'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
+  P.append(el('p',{className:'hint',textContent:'Version 2.6'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
   if(!all.length)box2.append(el('p',{className:'hint',textContent:'Noch nichts gespeichert. Entwürfe bleiben in diesem Browser auf diesem Gerät.'}));
   for(const d of all.sort((a,b)=>b.at-a.at))box2.append(el('div',{className:'draft'},el('img',{src:d.th,alt:''}),el('b',{},d.name,el('small',{textContent:new Date(d.at).toLocaleDateString('de-DE')})),
     el('button',{textContent:'Öffnen',ariaLabel:d.name+' öffnen',onclick:async()=>{for(const i in d.img)await loadImg(d.img[i],i);S={...fresh(),...JSON.parse(d.s)};sel=null;build();commit(true);toast('„'+d.name+'“ geöffnet','Rückgängig',()=>step(-1));}}),
@@ -3023,7 +3027,7 @@ async function draftPanel(P){
 
 // ---------- Dateien und Kamera ----------
 const badImg=()=>toast('Dieses Bild lässt sich nicht öffnen. Nimm JPG oder PNG.');
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const id=await importFile(f,'image/jpeg',1600);S.photo=id;S.turn=0;S.mir=false;S.crop=null;S.bg=false;if(!TPL[S.tpl].p)useTpl('frei');tab='foto';sel=null;panel();build();commit(true);}catch(x){badImg();}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const id=await importFile(f,'image/jpeg',1600);S.photo=id;S.turn=0;S.mir=false;S.crop=null;S.bg=false;if(AI[S.style])S.style='photo';if(!TPL[S.tpl].p)useTpl('frei');tab='foto';sel=null;panel();build();commit(true);}catch(x){badImg();}};
 $('castFile').onchange=async e=>{const fs=[...e.target.files].slice(0,10);e.target.value='';if(!fs.length)return;const add2=[];toast('Gesichter werden gesucht');
   for(const f of fs)try{const id=await importFile(f,'image/jpeg',1600),i=IMG[id].el,c=el('canvas',{width:i.width,height:i.height});c.getContext('2d').drawImage(i,0,0);let q=[];try{q=await (aiQ=aiQ.catch(()=>{}).then(()=>findFaces(c)));}catch(x){console.error(x);aiQ=Promise.resolve();}
     if(!q.length){add2.push(id);continue;}q.sort((a,b)=>!!b.p-!!a.p||b.s-a.s);const s=Math.min(q[0].s*1.45,c.width,c.height),cx=Math.max(s/2,Math.min(c.width-s/2,q[0].x)),cy=Math.max(s*.54,Math.min(c.height-s*.46,q[0].y)),o=el('canvas',{width:Math.min(900,s)|0,height:Math.min(900,s)|0}),k=o.width/s,x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.scale(k,k);x.drawImage(c,s/2-cx,s*.54-cy);delete IMG[id];add2.push(await loadImg(o.toDataURL('image/jpeg',.92)));}catch(x){badImg();}
@@ -3038,12 +3042,12 @@ $('booth').onclose=()=>{run++;stream?.getTracks().forEach(t=>t.stop());stream=nu
 $('shoot').onclick=async()=>{const me=++run;$('shoot').disabled=true;const ids=[];
   for(let n=0;n<4;n++){for(let c=3;c;c--){$('count').textContent=c;await wait(800);if(me!==run)return;}$('count').textContent='';
     const vw=V.videoWidth,vh=V.videoHeight,w=Math.min(vw,vh*4/3),h=w*3/4,c=el('canvas',{width:800,height:600});c.getContext('2d').drawImage(V,(vw-w)/2,(vh-h)/2,w,h,0,0,800,600);const src=c.toDataURL('image/jpeg',.92);ids.push(await loadImg(src));$('shots').append(el('img',{src,alt:'Foto '+(n+1)}));await wait(500);if(me!==run)return;}
-  S.shots=ids;S.turn=0;S.mir=false;$('booth').close();tab='foto';useTpl('automat');};
+  S.shots=ids;if(AI[S.style])S.style='photo';S.turn=0;S.mir=false;$('booth').close();tab='foto';useTpl('automat');};
 
 // ---------- Druckvorschau: 8 Punkte pro mm, 48 mm Druckbreite auf 53 mm Papier ----------
 let pvMode='real',ppm=matchMedia('(pointer:coarse)').matches?6.2:3.78,calibrated=false;try{const v=+localStorage.getItem('m02ppm');if(v>2&&v<10){ppm=v;calibrated=true;}}catch(e){}
 const cm=v=>(v/80).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
-function preview(){const o=$('out'),cal=pvMode==='cal';$('pvSize').textContent=`Bedruckt: ${cm(W)} × ${cm(o.height)} cm`;
+function preview(){const o=trimmed($('out')),cal=pvMode==='cal';$('pvSize').textContent=`Bedruckt: ${cm(W)} × ${cm(o.height)} cm`;
   $('pvMode').textContent='';for(const [k,n] of [['real','Echte Größe'],['big','Vergrößert'],['cal','Einmessen']]){const b=el('button',{textContent:n,onclick:()=>{pvMode=k;preview();}});b.setAttribute('aria-pressed',k===pvMode);$('pvMode').append(b);}
   $('pvRow').hidden=cal;$('cal').hidden=$('calL').hidden=!cal;$('coin').hidden=pvMode!=='real';$('pvGo').hidden=cal;$('pvBT').hidden=!BT||cal;$('pvNo').textContent=cal?'Fertig':'Zurück';$('pvNo').onclick=()=>{if(cal){pvMode='real';preview();}else $('pv').close();};
   $('pvHint').textContent=cal?'Das machst du nur einmal, danach stimmt die Größe auf diesem Bildschirm.':pvMode==='big'?'So siehst du einzelne Druckpunkte. Der Ausdruck ist kleiner.':calibrated?'Eingemessen, die Größe stimmt.':'Die Größe ist geschätzt. Tippe auf „Einmessen“, damit sie genau stimmt.';
@@ -3061,25 +3065,36 @@ $('pvGo').onclick=()=>{$('pv').close();$('print').click();};addEventListener('re
 // ---------- Drucken ----------
 let char=null,dev=null,printing=false,stop=false,copies=1;const BT=!!navigator.bluetooth,DENS={1:'Leicht',2:'Mittel',4:'Kräftig'};
 // Sendearten: m = Befehlsfolge, r = Schreiben mit Antwort, s = Blockgroesse
-const VER='2.4',WAYS={1:{m:1,r:0,s:100},2:{m:2,r:0,s:100},3:{m:1,r:1,s:100},4:{m:2,r:1,s:100},5:{m:1,r:0,s:20},6:{m:2,r:0,s:20}},way=()=>WAYS[prefs.way]||WAYS[1];
+const VER='2.6',WAYS={1:{m:1,r:0,s:100},2:{m:2,r:0,s:100},3:{m:1,r:1,s:100},4:{m:2,r:1,s:100},5:{m:1,r:0,s:20},6:{m:2,r:0,s:20}},way=()=>WAYS[prefs.way]||WAYS[1];
 let log=[];const hex=v=>[...new Uint8Array(v.buffer||v)].map(x=>x.toString(16).padStart(2,'0')).join(' '),note=t=>{log.push(t);if($('diag').open)$('dLog').value=log.join('\n');};
-function job(c=$('out'),dens=prefs.dens){const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data;
+// Leere Zeilen oben und unten abschneiden, 1 mm Rand bleibt
+function trimmed(c){if(prefs.trim===0)return c;const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data,dark=y=>{for(let x=0;x<W;x++)if(p[(y*W+x)*4]<128)return true;return false;};
+  let a=0,z=h-1;while(a<h&&!dark(a))a++;if(a===h)return c;while(!dark(z))z--;a=Math.max(0,a-8);z=Math.min(h,z+9);if(a===0&&z===h)return c;
+  const o=el('canvas',{width:W,height:z-a});o.getContext('2d',rd2()).drawImage(c,0,-a);return o;}
+function job(c=$('out'),dens=prefs.dens){c=trimmed(c);const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data;
   if(way().m===1){const b=[0x10,0xff,0xfe,0x01,0x1b,0x40,0x1b,0x37,7,{1:80,2:120,4:160}[dens]||120,2,0x1d,0x76,0x30,0x00,48,0,h&255,h>>8];
     for(let y=0;y<h;y++)for(let bx=0;bx<48;bx++){let v=0;for(let k=0;k<8;k++)if(p[(y*W+bx*8+k)*4]<128)v|=0x80>>k;b.push(v);}
-    b.push(0x1b,0x64,0x04);return new Uint8Array(b);}
+    b.push(0x1b,0x64,prefs.feed||4);return new Uint8Array(b);}
   const b=[0x1b,0x40,0x1b,0x61,0x01,0x1f,0x11,0x02,dens];
   for(let y0=0;y0<h;y0+=255){const n=Math.min(255,h-y0);b.push(0x1d,0x76,0x30,0x00,48,0,n,0);for(let y=y0;y<y0+n;y++)for(let bx=0;bx<48;bx++){let v=0;for(let k=0;k<8;k++)if(p[(y*W+bx*8+k)*4]<128)v|=0x80>>k;b.push(v===0x0a?0x14:v);}}
-  b.push(0x1b,0x64,0x02,0x1b,0x64,0x02,0x1f,0x11,0x08,0x1f,0x11,0x0e,0x1f,0x11,0x07,0x1f,0x11,0x09);return new Uint8Array(b);}
+  b.push(0x1b,0x64,(prefs.feed||4)>>1,0x1b,0x64,(prefs.feed||4)>>1,0x1f,0x11,0x08,0x1f,0x11,0x0e,0x1f,0x11,0x07,0x1f,0x11,0x09);return new Uint8Array(b);}
 function testSheet(dens,ruler){F=FONT.sans;const c=el('canvas',{width:W,height:700}),x=c.getContext('2d',rd2());x.fillStyle='#fff';x.fillRect(0,0,W,700);let y=8;
   if(ruler){y=text(x,'M02 Testdruck',y,30)+4;x.fillStyle='#000';x.fillRect(32,y,321,2);for(let i=0;i<=40;i++)x.fillRect(32+i*8,y,i%10?1:2,i%10?(i%5?8:13):20);x.font='600 17px '+F;x.textAlign='center';x.textBaseline='top';for(let i=0;i<=4;i++)x.fillText(i,33+i*80,y+23);y=text(x,'Miss nach: 0 bis 4 sollen genau 4 cm sein.',y+46,17,{w:500})+12;}
   y=text(x,'Druckstärke: '+DENS[dens],y,26)+4;const g=new Float32Array(W*44);for(let Y=0;Y<44;Y++)for(let X=0;X<W;X++)g[Y*W+X]=255*(7-(X/48|0))/7;dither(g,W,44);const d=x.createImageData(W,44);g.forEach((v,i)=>{d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v<128?0:255;d.data[i*4+3]=255;});x.putImageData(d,0,y);y+=54;
   x.fillStyle='#000';let X=12;for(const n of [1,2,3,4,6])for(let i=0;i<4;i++){x.fillRect(X,y,n,36);X+=n*2+9;}y+=46;x.textAlign='left';x.textBaseline='top';X=12;for(const z of [12,15,18,24]){x.font='500 '+z+'px '+F;x.fillText('Größe '+z,X,y+(24-z));X+=x.measureText('Größe '+z).width+16;}y+=42;
   const o=el('canvas',{width:W,height:y});const q=o.getContext('2d',rd2());q.drawImage(c,0,0);const m=q.getImageData(0,0,W,y),p=m.data;for(let i=0;i<p.length;i+=4){const v=p[i]<140?0:255;p[i]=p[i+1]=p[i+2]=v;}q.putImageData(m,0,0);return o;}
 function chip(){const on=!!char&&char.service.device.gatt.connected;$('chip').classList.toggle('on',on);$('chip').lastChild.textContent=on?'Verbunden':'Verbinden';}
+let askAll=false;
 async function connect(){if(char&&char.service.device.gatt.connected)return;
   const open=async d=>{const s=await d.gatt.connect(),sv=await s.getPrimaryService(0xff00);char=await sv.getCharacteristic(0xff02);try{const nc=await sv.getCharacteristic(0xff03);await nc.startNotifications();nc.addEventListener('characteristicvaluechanged',e=>note('Drucker meldet: '+hex(e.target.value)));note('Rueckkanal aktiv');}catch(e){note('Kein Rueckkanal: '+e.message);}};
   if(dev)try{await open(dev);chip();return;}catch(e){dev=null;}
-  const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xff00]});await open(d);dev=d;d.addEventListener('gattserverdisconnected',chip);chip();}
+  const use=async d=>{await open(d);dev=d;prefs.dev=d.name||prefs.dev;savePrefs();d.addEventListener('gattserverdisconnected',chip);chip();};
+  // Manche Browser merken sich die Freigabe: dann ganz ohne Liste
+  if(prefs.dev&&!askAll&&navigator.bluetooth.getDevices)try{const d=(await navigator.bluetooth.getDevices()).find(d=>d.name===prefs.dev);if(d){await use(d);return;}}catch(e){}
+  // Sonst zeigt die Liste nur deinen Drucker
+  const f=prefs.dev?[{name:prefs.dev}]:[{namePrefix:'Mr.in'},{namePrefix:'M02'},{services:[0xff00]}];
+  try{await use(await navigator.bluetooth.requestDevice(askAll?{acceptAllDevices:true,optionalServices:[0xff00]}:{filters:f,optionalServices:[0xff00]}));askAll=false;}
+  catch(e){if(e.name==='NotFoundError'&&!askAll){askAll=true;toast('Drucker nicht dabei? Beim nächsten Versuch werden alle Geräte gezeigt.');}else askAll=false;throw e;}}
 const btErr=e=>{chip();if(e.name==='NotFoundError')return;console.error(e);toast('Keine Verbindung. Ist der Drucker an und die Phomemo-App geschlossen? ('+e.message+')');};
 $('chip').onclick=()=>connect().then(()=>toast('Verbunden mit '+(dev&&dev.name||'Drucker'))).catch(btErr);
 if(!BT){$('chip').hidden=true;$('save').hidden=true;$('print').lastChild.textContent='Bild teilen';$('pvGo').textContent='Bild sichern oder teilen';}
@@ -3106,7 +3121,7 @@ async function send(jobs){const lab=$('print').lastChild;let ok=false;try{await 
     ok=!stop;if(stop)toast('Gestoppt. Falls der nächste Druck Zeichensalat zeigt, Drucker kurz aus- und einschalten.');
   }catch(e){char=null;btErr(e);}printing=false;lab.textContent='Drucken';$('bar').style.width=0;chip();return ok;}
 $('print').onclick=async()=>{if(!BT)return saveImg();if(printing){stop=true;return;}const n=copies;if(await send(Array(n).fill(job())))toast(n>1?n+' Kopien an den Drucker gesendet':'An den Drucker gesendet');copies=1;$('copies').value=1;};
-$('dens').onchange=()=>{prefs.dens=+$('dens').value;savePrefs();preview();};$('copies').onchange=()=>copies=+$('copies').value;$('dens').value=prefs.dens;$('meth').value=prefs.way||1;$('meth').onchange=()=>{prefs.way=+$('meth').value;savePrefs();};$('diagBtn').onclick=()=>{$('pv').close();diagnose();};
+$('dens').onchange=()=>{prefs.dens=+$('dens').value;savePrefs();preview();};$('copies').onchange=()=>copies=+$('copies').value;$('dens').value=prefs.dens;$('feed').value=prefs.feed||4;$('feed').onchange=()=>{prefs.feed=+$('feed').value;savePrefs();};$('trim').checked=prefs.trim!==0;$('trim').onchange=()=>{prefs.trim=$('trim').checked?1:0;savePrefs();preview();};$('meth').value=prefs.way||1;$('meth').onchange=()=>{prefs.way=+$('meth').value;savePrefs();};$('diagBtn').onclick=()=>{$('pv').close();diagnose();};
 $('kiBtn').onclick=()=>{$('pv').close();$('kLite').checked=!!prefs.lite;kiTest();};$('kClose').onclick=()=>$('ki').close();
 $('kCopy').onclick=()=>navigator.clipboard.writeText($('kLog').value).then(()=>toast('Kopiert')).catch(()=>$('kLog').select());
 $('kLite').onchange=()=>{prefs.lite=$('kLite').checked?1:0;savePrefs();kiReset();painted.clear();aiCache.clear();for(const k in bad)delete bad[k];build();};
@@ -3118,7 +3133,7 @@ $('test').onclick=async()=>{$('pv').close();if(printing)return;if(await send([1,
 for(const d in DENS)$('whichRow').append(el('button',{textContent:DENS[d],onclick:()=>{prefs.dens=+d;savePrefs();$('dens').value=d;$('which').close();toast('Druckstärke „'+DENS[d]+'“ gemerkt');}}));$('whichNo').onclick=()=>$('which').close();
 $('zoom').onclick=()=>{const w=document.body.classList.toggle('wide');$('zoom').setAttribute('aria-pressed',w);paint();};
 (async()=>{if(document.readyState==='loading')await new Promise(q=>addEventListener('DOMContentLoaded',q,{once:true}));try{await Promise.race([Promise.all(['500 20px','700 20px','800 20px'].flatMap(w=>Object.values(FONT).map(f=>document.fonts.load(w+' '+f.split(',')[0],'Aäß')))),wait(3000)]);}catch(e){}
-  try{const a=await tx('readonly',q=>q.get('_auto'));if(a){const o={...fresh(),...JSON.parse(a.s)};if(TPL[o.tpl]&&(o.tpl!=='frei'||o.photo||o.items.length)){for(const i in a.img)await loadImg(a.img[i],i);S=o;toast('Weiter, wo du aufgehört hast','Leer anfangen',clearAll);}}}catch(e){console.error(e);}
+  try{const a=await tx('readonly',q=>q.get('_auto'));if(a){const o={...fresh(),...JSON.parse(a.s)};if(TPL[o.tpl]&&(o.tpl!=='frei'||o.photo||o.items.length)){for(const i in a.img)await loadImg(a.img[i],i);if(AI[o.style])o.style='photo';S=o;toast('Weiter, wo du aufgehört hast','Leer anfangen',clearAll);}}}catch(e){console.error(e);}
   ready=true;commit(true);panel();build();})();
 </script>
 <script type="text/plain" id="mit">MIT License
