@@ -1,4 +1,4 @@
-const APP='m02-app-8cefa13dc9',KI='m02-ki-b186953ce4',CORE=["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"],BIG=["ki/wasm.bin", "ki/ort.bin", "ki/m-comic.bin", "ki/m-sketch.bin", "ki/m-paint.bin", "ki/m-seg.bin", "ki/m-det.bin", "ki/m-lm.bin"];
+const APP='m02-app-57ca60ef8c',KI='m02-ki-b186953ce4',CORE=["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"],BIG=["ki/wasm.bin", "ki/ort.bin", "ki/m-comic.bin", "ki/m-sketch.bin", "ki/m-paint.bin", "ki/m-seg.bin", "ki/m-det.bin", "ki/m-lm.bin"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(APP)).addAll(['./',...CORE].map(u=>new Request(u,{cache:'reload'})));const c=await caches.open(KI);for(const u of BIG)if(!await c.match(u))await c.add(u);})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('m02-')&&k!==APP&&k!==KI)await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('message',e=>{if(e.data==='los')self.skipWaiting();});
