@@ -1,0 +1,5 @@
+const APP='m02-app-9fa04d481a',KI='m02-ki-884952a007',CORE=["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-mask.png"],BIG=["ki/wasm.bin", "ki/ort.bin", "ki/m-comic.bin", "ki/m-sketch.bin", "ki/m-paint.bin", "ki/m-seg.bin", "ki/m-det.bin", "ki/m-lm.bin"];
+self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(APP)).addAll(['./',...CORE].map(u=>new Request(u,{cache:'reload'})));const c=await caches.open(KI);for(const u of BIG)if(!await c.match(u))await c.add(u);})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('m02-')&&k!==APP&&k!==KI)await caches.delete(k);await self.clients.claim();})()));
+self.addEventListener('message',e=>{if(e.data==='los')self.skipWaiting();});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith((async()=>(await caches.match(e.request,{ignoreSearch:true}))||(e.request.mode==='navigate'&&await caches.match('./'))||fetch(e.request))());});
