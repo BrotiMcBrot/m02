@@ -26,12 +26,14 @@ button:disabled{opacity:.45;cursor:default}
 header :focus-visible,#stage :focus-visible{outline-color:var(--go)}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 header{grid-area:head;display:flex;align-items:center;gap:4px;padding:6px 10px 6px 16px;color:#fff}
-header h1{font-size:1.06rem;margin:0 auto 0 0;letter-spacing:-.01em}
-header button{background:none;color:#fff;padding:8px 10px}
+header h1{white-space:nowrap;font-size:1.02rem;margin:0 auto 0 0;letter-spacing:-.01em}
+header button{background:none;color:#fff;padding:8px 7px}
 header button:hover:enabled{background:var(--deep2)}
 #chip{display:flex;align-items:center;gap:8px;font-size:.88rem}
 #chip i{width:10px;height:10px;border-radius:50%;border:2px solid #9fb9ba}
 #chip.on i{background:#6fe09a;border-color:#6fe09a}
+#chip.low i{background:#ffb84d;border-color:#ffb84d}
+#chip{white-space:nowrap}
 #stage{grid-area:stage;position:relative;min-height:0;display:flex;flex-direction:column}
 #slot{height:10px;margin:0 auto;width:min(92%,440px);background:#061d1f;border-radius:6px;flex:none;box-shadow:inset 0 2px 3px #000a}
 #scroll{flex:1;min-height:0;overflow:auto;padding:0 16px 84px;margin-top:-5px}
@@ -3019,7 +3021,7 @@ async function draftPanel(P){
   P.append(el('div',{className:'row'},el('button',{textContent:'Leer anfangen',onclick:clearAll})),el('h3',{textContent:'App'}));
   if(installEv)P.append(el('button',{className:'dark',textContent:'Als App installieren',onclick:async()=>{installEv.prompt();await installEv.userChoice;installEv=null;panel();}}));
   else P.append(el('p',{className:'hint',textContent:standalone?'Du nutzt die installierte App.':PWA?'Installieren: Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.':'Das ist die Browser-Datei. Alle Funktionen stecken in dieser einen Datei.'}));
-  P.append(el('p',{className:'hint',textContent:'Version 2.6'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
+  P.append(el('p',{className:'hint',textContent:'Version 2.7'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
   if(!all.length)box2.append(el('p',{className:'hint',textContent:'Noch nichts gespeichert. Entwürfe bleiben in diesem Browser auf diesem Gerät.'}));
   for(const d of all.sort((a,b)=>b.at-a.at))box2.append(el('div',{className:'draft'},el('img',{src:d.th,alt:''}),el('b',{},d.name,el('small',{textContent:new Date(d.at).toLocaleDateString('de-DE')})),
     el('button',{textContent:'Öffnen',ariaLabel:d.name+' öffnen',onclick:async()=>{for(const i in d.img)await loadImg(d.img[i],i);S={...fresh(),...JSON.parse(d.s)};sel=null;build();commit(true);toast('„'+d.name+'“ geöffnet','Rückgängig',()=>step(-1));}}),
@@ -3065,7 +3067,7 @@ $('pvGo').onclick=()=>{$('pv').close();$('print').click();};addEventListener('re
 // ---------- Drucken ----------
 let char=null,dev=null,printing=false,stop=false,copies=1;const BT=!!navigator.bluetooth,DENS={1:'Leicht',2:'Mittel',4:'Kräftig'};
 // Sendearten: m = Befehlsfolge, r = Schreiben mit Antwort, s = Blockgroesse
-const VER='2.6',WAYS={1:{m:1,r:0,s:100},2:{m:2,r:0,s:100},3:{m:1,r:1,s:100},4:{m:2,r:1,s:100},5:{m:1,r:0,s:20},6:{m:2,r:0,s:20}},way=()=>WAYS[prefs.way]||WAYS[1];
+const VER='2.7',WAYS={1:{m:1,r:0,s:100},2:{m:2,r:0,s:100},3:{m:1,r:1,s:100},4:{m:2,r:1,s:100},5:{m:1,r:0,s:20},6:{m:2,r:0,s:20}},way=()=>WAYS[prefs.way]||WAYS[1];
 let log=[];const hex=v=>[...new Uint8Array(v.buffer||v)].map(x=>x.toString(16).padStart(2,'0')).join(' '),note=t=>{log.push(t);if($('diag').open)$('dLog').value=log.join('\n');};
 // Leere Zeilen oben und unten abschneiden, 1 mm Rand bleibt
 function trimmed(c){if(prefs.trim===0)return c;const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data,dark=y=>{for(let x=0;x<W;x++)if(p[(y*W+x)*4]<128)return true;return false;};
@@ -3083,12 +3085,20 @@ function testSheet(dens,ruler){F=FONT.sans;const c=el('canvas',{width:W,height:7
   y=text(x,'Druckstärke: '+DENS[dens],y,26)+4;const g=new Float32Array(W*44);for(let Y=0;Y<44;Y++)for(let X=0;X<W;X++)g[Y*W+X]=255*(7-(X/48|0))/7;dither(g,W,44);const d=x.createImageData(W,44);g.forEach((v,i)=>{d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v<128?0:255;d.data[i*4+3]=255;});x.putImageData(d,0,y);y+=54;
   x.fillStyle='#000';let X=12;for(const n of [1,2,3,4,6])for(let i=0;i<4;i++){x.fillRect(X,y,n,36);X+=n*2+9;}y+=46;x.textAlign='left';x.textBaseline='top';X=12;for(const z of [12,15,18,24]){x.font='500 '+z+'px '+F;x.fillText('Größe '+z,X,y+(24-z));X+=x.measureText('Größe '+z).width+16;}y+=42;
   const o=el('canvas',{width:W,height:y});const q=o.getContext('2d',rd2());q.drawImage(c,0,0);const m=q.getImageData(0,0,W,y),p=m.data;for(let i=0;i<p.length;i+=4){const v=p[i]<140?0:255;p[i]=p[i+1]=p[i+2]=v;}q.putImageData(m,0,0);return o;}
-function chip(){const on=!!char&&char.service.device.gatt.connected;$('chip').classList.toggle('on',on);$('chip').lastChild.textContent=on?'Verbunden':'Verbinden';}
+// Akku: Anfrage 1f 11 08, der Drucker antwortet mit 1a 04 <Prozent>
+let batt=null,battWarned=false,battJob=null;
+function chip(){const on=!!char&&char.service.device.gatt.connected,c=$('chip');if(!on){batt=null;battWarned=false;}c.classList.toggle('on',on);c.classList.toggle('low',on&&batt!==null&&batt<=20);
+  c.lastChild.textContent=!on?'Verbinden':batt===null?'Verbunden':'Akku '+batt+' %';c.setAttribute('aria-label',on?'Drucker verbunden'+(batt===null?'':', Akku '+batt+' Prozent'):'Drucker verbinden');}
+function fromPrinter(v){const b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);if(b[0]!==0x1a||b[1]!==0x04||b.length<3||b[2]>100)return;batt=b[2];chip();
+  if(batt<=20&&!battWarned){battWarned=true;toast('Drucker-Akku nur noch '+batt+' %. Bitte bald laden.');}}
+function askBatt(){if(battJob)return battJob;if(!char||!char.service.device.gatt.connected)return Promise.resolve();
+  return battJob=put(new Uint8Array([0x1f,0x11,0x08])).then(()=>wait(150)).catch(()=>{}).finally(()=>battJob=null);}
+setInterval(()=>{if(!printing&&!document.hidden)askBatt();},60000);
 let askAll=false;
 async function connect(){if(char&&char.service.device.gatt.connected)return;
-  const open=async d=>{const s=await d.gatt.connect(),sv=await s.getPrimaryService(0xff00);char=await sv.getCharacteristic(0xff02);try{const nc=await sv.getCharacteristic(0xff03);await nc.startNotifications();nc.addEventListener('characteristicvaluechanged',e=>note('Drucker meldet: '+hex(e.target.value)));note('Rueckkanal aktiv');}catch(e){note('Kein Rueckkanal: '+e.message);}};
-  if(dev)try{await open(dev);chip();return;}catch(e){dev=null;}
-  const use=async d=>{await open(d);dev=d;prefs.dev=d.name||prefs.dev;savePrefs();d.addEventListener('gattserverdisconnected',chip);chip();};
+  const open=async d=>{const s=await d.gatt.connect(),sv=await s.getPrimaryService(0xff00);char=await sv.getCharacteristic(0xff02);try{const nc=await sv.getCharacteristic(0xff03);await nc.startNotifications();nc.addEventListener('characteristicvaluechanged',e=>{note('Drucker meldet: '+hex(e.target.value));fromPrinter(e.target.value);});note('Rueckkanal aktiv');}catch(e){note('Kein Rueckkanal: '+e.message);}};
+  if(dev)try{await open(dev);chip();await askBatt();return;}catch(e){dev=null;}
+  const use=async d=>{await open(d);dev=d;prefs.dev=d.name||prefs.dev;savePrefs();d.addEventListener('gattserverdisconnected',chip);chip();await askBatt();};
   // Manche Browser merken sich die Freigabe: dann ganz ohne Liste
   if(prefs.dev&&!askAll&&navigator.bluetooth.getDevices)try{const d=(await navigator.bluetooth.getDevices()).find(d=>d.name===prefs.dev);if(d){await use(d);return;}}catch(e){}
   // Sonst zeigt die Liste nur deinen Drucker
@@ -3096,7 +3106,7 @@ async function connect(){if(char&&char.service.device.gatt.connected)return;
   try{await use(await navigator.bluetooth.requestDevice(askAll?{acceptAllDevices:true,optionalServices:[0xff00]}:{filters:f,optionalServices:[0xff00]}));askAll=false;}
   catch(e){if(e.name==='NotFoundError'&&!askAll){askAll=true;toast('Drucker nicht dabei? Beim nächsten Versuch werden alle Geräte gezeigt.');}else askAll=false;throw e;}}
 const btErr=e=>{chip();if(e.name==='NotFoundError')return;console.error(e);toast('Keine Verbindung. Ist der Drucker an und die Phomemo-App geschlossen? ('+e.message+')');};
-$('chip').onclick=()=>connect().then(()=>toast('Verbunden mit '+(dev&&dev.name||'Drucker'))).catch(btErr);
+$('chip').onclick=()=>connect().then(()=>toast('Verbunden mit '+(dev&&dev.name||'Drucker')+(batt!==null&&batt<=20?'. Akku nur noch '+batt+' %, bitte laden.':''))).catch(btErr);
 if(!BT){$('chip').hidden=true;$('save').hidden=true;$('print').lastChild.textContent='Bild teilen';$('pvGo').textContent='Bild sichern oder teilen';}
 async function saveImg(){const b=await new Promise(r=>$('out').toBlob(r)),f=new File([b],'m02-zeichnung.png',{type:'image/png'});if(!BT&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});}catch(e){}return;}const u=URL.createObjectURL(b);el('a',{download:f.name,href:u}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 $('save').onclick=saveImg;
@@ -3116,10 +3126,10 @@ async function diagnose(){if(printing)return;log=[];$('diag').showModal();note('
     note('Fertig. Wie viele Kaestchen sind gedruckt worden?');
   }catch(e){note('Verbindung fehlgeschlagen: '+e.name+' '+e.message);}
   prefs.way=old;printing=false;chip();}
-async function send(jobs){const lab=$('print').lastChild;let ok=false;try{await connect();printing=true;stop=false;const total=jobs.reduce((a,j)=>a+j.length,0);let done=0;
+async function send(jobs){const lab=$('print').lastChild;let ok=false;try{await connect();await battJob;printing=true;stop=false;const total=jobs.reduce((a,j)=>a+j.length,0);let done=0;
     for(let n=0;n<jobs.length&&!stop;n++){for(const [blk,ms] of parts(jobs[n])){if(stop)break;await put(blk);await wait(ms);done+=blk.length;const q=Math.round(done/total*100);lab.textContent=(jobs.length>1?`${n+1}/${jobs.length} · `:'')+`${q} % · Stopp`;$('bar').style.width=q+'%';}if(n<jobs.length-1&&!stop)await wait(1200);}
     ok=!stop;if(stop)toast('Gestoppt. Falls der nächste Druck Zeichensalat zeigt, Drucker kurz aus- und einschalten.');
-  }catch(e){char=null;btErr(e);}printing=false;lab.textContent='Drucken';$('bar').style.width=0;chip();return ok;}
+  }catch(e){char=null;btErr(e);}await askBatt();printing=false;lab.textContent='Drucken';$('bar').style.width=0;chip();return ok;}
 $('print').onclick=async()=>{if(!BT)return saveImg();if(printing){stop=true;return;}const n=copies;if(await send(Array(n).fill(job())))toast(n>1?n+' Kopien an den Drucker gesendet':'An den Drucker gesendet');copies=1;$('copies').value=1;};
 $('dens').onchange=()=>{prefs.dens=+$('dens').value;savePrefs();preview();};$('copies').onchange=()=>copies=+$('copies').value;$('dens').value=prefs.dens;$('feed').value=prefs.feed||4;$('feed').onchange=()=>{prefs.feed=+$('feed').value;savePrefs();};$('trim').checked=prefs.trim!==0;$('trim').onchange=()=>{prefs.trim=$('trim').checked?1:0;savePrefs();preview();};$('meth').value=prefs.way||1;$('meth').onchange=()=>{prefs.way=+$('meth').value;savePrefs();};$('diagBtn').onclick=()=>{$('pv').close();diagnose();};
 $('kiBtn').onclick=()=>{$('pv').close();$('kLite').checked=!!prefs.lite;kiTest();};$('kClose').onclick=()=>$('ki').close();
