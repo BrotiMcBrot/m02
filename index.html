@@ -131,7 +131,7 @@ details summary{min-height:44px;display:flex;align-items:center;font-weight:600;
 <dialog id="pv" aria-labelledby="pvT"><div id="pvHead"><h2 id="pvT">So kommt es raus</h2><p id="pvSize" class="hint"></p><div class="chips" id="pvMode"></div></div>
 <div id="pvDesk" tabindex="0" aria-label="Druckvorschau, scrollbar"><div id="pvRow"><canvas id="pvPaper" role="img" aria-label="Simulierter Ausdruck"></canvas><div id="coin">1 €</div></div>
 <div id="cal" hidden><div id="card">Kurze Seite einer Bankkarte hier anlegen</div></div></div>
-<div id="pvFoot"><label class="f" id="calL" hidden>Balken so breit wie die kurze Kartenseite ziehen<input type="range" id="calR" min="2.5" max="9" step="0.02"></label><p class="hint" id="pvHint"></p><div id="pvBT"><div class="row" style="margin-top:0"><label class="f" style="margin:0">Druckstärke<select id="dens"><option value="1">Leicht</option><option value="2">Mittel</option><option value="4">Kräftig</option></select></label><label class="f" style="margin:0">Kopien<select id="copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label></div><button id="test" class="link">Testdruck: alle drei Stärken vergleichen</button></div><div class="row"><button id="pvNo">Zurück</button><button class="dark" id="pvGo">Drucken</button></div></div></dialog>
+<div id="pvFoot"><label class="f" id="calL" hidden>Balken so breit wie die kurze Kartenseite ziehen<input type="range" id="calR" min="2.5" max="9" step="0.02"></label><p class="hint" id="pvHint"></p><div id="pvBT"><div class="row" style="margin-top:0"><label class="f" style="margin:0">Druckstärke<select id="dens"><option value="1">Leicht</option><option value="2">Mittel</option><option value="4">Kräftig</option></select></label><label class="f" style="margin:0">Kopien<select id="copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></label></div><label class="f">Druckmethode (nur ändern, wenn nichts gedruckt wird)<select id="meth"><option value="1">1 · Standard</option><option value="2">2 · Alternative</option></select></label><button id="test" class="link">Testdruck: alle drei Stärken vergleichen</button></div><div class="row"><button id="pvNo">Zurück</button><button class="dark" id="pvGo">Drucken</button></div></div></dialog>
 <dialog id="crop" aria-labelledby="ct"><h2 id="ct">Zuschneiden</h2><div id="cwrap"><canvas id="cropImg"></canvas><div id="cbox" tabindex="0" role="group" aria-label="Ausschnitt. Pfeiltasten verschieben, mit Umschalt ändern sie die Größe."><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div><div class="chips" id="ratios"></div><div class="row"><button id="cFace">Auf Gesicht</button><button id="cRot">Drehen</button><button id="cFlip">Spiegeln</button><button id="cAll">Ganzes Bild</button></div><div class="row"><button id="cNo">Abbrechen</button><button class="dark" id="cOk">Übernehmen</button></div></dialog>
 <input type="file" id="file" accept="image/*" hidden><input type="file" id="castFile" accept="image/*" multiple hidden><input type="file" id="ownFile" accept="image/*" hidden>
 <script>//---------------------------------------------------------------------
@@ -2999,7 +2999,7 @@ async function draftPanel(P){
   P.append(el('div',{className:'row'},el('button',{textContent:'Leer anfangen',onclick:clearAll})),el('h3',{textContent:'App'}));
   if(installEv)P.append(el('button',{className:'dark',textContent:'Als App installieren',onclick:async()=>{installEv.prompt();await installEv.userChoice;installEv=null;panel();}}));
   else P.append(el('p',{className:'hint',textContent:standalone?'Du nutzt die installierte App.':PWA?'Installieren: Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen.':'Das ist die Browser-Datei. Alle Funktionen stecken in dieser einen Datei.'}));
-  P.append(el('p',{className:'hint',textContent:'Version 2.1'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
+  P.append(el('p',{className:'hint',textContent:'Version 2.2'}));credits(P);let all;try{all=(await tx('readonly',s=>s.getAll())).filter(d=>d.id!=='_auto');}catch(e){box2.append(el('p',{className:'hint',textContent:'Dieser Browser erlaubt hier kein Speichern.'}));return;}
   if(!all.length)box2.append(el('p',{className:'hint',textContent:'Noch nichts gespeichert. Entwürfe bleiben in diesem Browser auf diesem Gerät.'}));
   for(const d of all.sort((a,b)=>b.at-a.at))box2.append(el('div',{className:'draft'},el('img',{src:d.th,alt:''}),el('b',{},d.name,el('small',{textContent:new Date(d.at).toLocaleDateString('de-DE')})),
     el('button',{textContent:'Öffnen',ariaLabel:d.name+' öffnen',onclick:async()=>{for(const i in d.img)await loadImg(d.img[i],i);S={...fresh(),...JSON.parse(d.s)};sel=null;build();commit(true);toast('„'+d.name+'“ geöffnet','Rückgängig',()=>step(-1));}}),
@@ -3044,7 +3044,11 @@ $('pvGo').onclick=()=>{$('pv').close();$('print').click();};addEventListener('re
 
 // ---------- Drucken ----------
 let char=null,dev=null,printing=false,stop=false,copies=1;const BT=!!navigator.bluetooth,DENS={1:'Leicht',2:'Mittel',4:'Kräftig'};
-function job(c=$('out'),dens=prefs.dens){const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data,b=[0x1b,0x40,0x1b,0x61,0x01,0x1f,0x11,0x02,dens];
+function job(c=$('out'),dens=prefs.dens){const h=c.height,p=c.getContext('2d').getImageData(0,0,W,h).data;
+  if(prefs.meth!==2){const b=[0x10,0xff,0xfe,0x01,0x1b,0x40,0x1b,0x37,7,{1:80,2:120,4:160}[dens]||120,2,0x1d,0x76,0x30,0x00,48,0,h&255,h>>8];
+    for(let y=0;y<h;y++)for(let bx=0;bx<48;bx++){let v=0;for(let k=0;k<8;k++)if(p[(y*W+bx*8+k)*4]<128)v|=0x80>>k;b.push(v);}
+    b.push(0x1b,0x64,0x04);return new Uint8Array(b);}
+  const b=[0x1b,0x40,0x1b,0x61,0x01,0x1f,0x11,0x02,dens];
   for(let y0=0;y0<h;y0+=255){const n=Math.min(255,h-y0);b.push(0x1d,0x76,0x30,0x00,48,0,n,0);for(let y=y0;y<y0+n;y++)for(let bx=0;bx<48;bx++){let v=0;for(let k=0;k<8;k++)if(p[(y*W+bx*8+k)*4]<128)v|=0x80>>k;b.push(v===0x0a?0x14:v);}}
   b.push(0x1b,0x64,0x02,0x1b,0x64,0x02,0x1f,0x11,0x08,0x1f,0x11,0x0e,0x1f,0x11,0x07,0x1f,0x11,0x09);return new Uint8Array(b);}
 function testSheet(dens,ruler){F=FONT.sans;const c=el('canvas',{width:W,height:700}),x=c.getContext('2d',rd2());x.fillStyle='#fff';x.fillRect(0,0,W,700);let y=8;
@@ -3054,20 +3058,26 @@ function testSheet(dens,ruler){F=FONT.sans;const c=el('canvas',{width:W,height:7
   const o=el('canvas',{width:W,height:y});const q=o.getContext('2d',rd2());q.drawImage(c,0,0);const m=q.getImageData(0,0,W,y),p=m.data;for(let i=0;i<p.length;i+=4){const v=p[i]<140?0:255;p[i]=p[i+1]=p[i+2]=v;}q.putImageData(m,0,0);return o;}
 function chip(){const on=!!char&&char.service.device.gatt.connected;$('chip').classList.toggle('on',on);$('chip').lastChild.textContent=on?'Verbunden':'Verbinden';}
 async function connect(){if(char&&char.service.device.gatt.connected)return;
-  const open=async d=>{const s=await d.gatt.connect();char=await (await s.getPrimaryService(0xff00)).getCharacteristic(0xff02);};
+  const open=async d=>{const s=await d.gatt.connect(),sv=await s.getPrimaryService(0xff00);char=await sv.getCharacteristic(0xff02);try{await (await sv.getCharacteristic(0xff03)).startNotifications();}catch(e){}};
   if(dev)try{await open(dev);chip();return;}catch(e){dev=null;}
   const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xff00]});await open(d);dev=d;d.addEventListener('gattserverdisconnected',chip);chip();}
 const btErr=e=>{chip();if(e.name==='NotFoundError')return;console.error(e);toast('Keine Verbindung. Ist der Drucker an und die Phomemo-App geschlossen? ('+e.message+')');};
-$('chip').onclick=()=>connect().then(()=>toast('Drucker verbunden')).catch(btErr);
+$('chip').onclick=()=>connect().then(()=>toast('Verbunden mit '+(dev&&dev.name||'Drucker'))).catch(btErr);
 if(!BT){$('chip').hidden=true;$('save').hidden=true;$('print').lastChild.textContent='Bild teilen';$('pvGo').textContent='Bild sichern oder teilen';}
 async function saveImg(){const b=await new Promise(r=>$('out').toBlob(r)),f=new File([b],'m02-zeichnung.png',{type:'image/png'});if(!BT&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});}catch(e){}return;}const u=URL.createObjectURL(b);el('a',{download:f.name,href:u}).click();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 $('save').onclick=saveImg;
+async function put(b){const pr=char.properties||{};if(pr.writeWithoutResponse===false||!char.writeValueWithoutResponse)return char.writeValue(b);
+  try{await char.writeValueWithoutResponse(b);}catch(e){await char.writeValue(b);}}
+// Bloecke: bei Methode 1 gehen die Startbefehle einzeln mit Pausen raus, der Vorschub erst nach dem Bild
+function parts(d){const cut=(a,z)=>{const o=[];for(let i=a;i<z;i+=100)o.push([d.slice(i,Math.min(i+100,z)),20]);return o;};
+  if(d[0]!==0x10)return cut(0,d.length);
+  return [[d.slice(0,4),50],[d.slice(4,6),100],[d.slice(6,11),30],[d.slice(11,19),30],...cut(19,d.length-3).map((p,i,a)=>i===a.length-1?[p[0],300]:p),[d.slice(-3),500]];}
 async function send(jobs){const lab=$('print').lastChild;let ok=false;try{await connect();printing=true;stop=false;const total=jobs.reduce((a,j)=>a+j.length,0);let done=0;
-    for(let n=0;n<jobs.length&&!stop;n++){const d=jobs[n];for(let i=0;i<d.length&&!stop;i+=100){await char.writeValueWithoutResponse(d.slice(i,i+100));await wait(20);done+=Math.min(100,d.length-i);const q=Math.round(done/total*100);lab.textContent=(jobs.length>1?`${n+1}/${jobs.length} · `:'')+`${q} % · Stopp`;$('bar').style.width=q+'%';}if(n<jobs.length-1&&!stop)await wait(1200);}
+    for(let n=0;n<jobs.length&&!stop;n++){for(const [blk,ms] of parts(jobs[n])){if(stop)break;await put(blk);await wait(ms);done+=blk.length;const q=Math.round(done/total*100);lab.textContent=(jobs.length>1?`${n+1}/${jobs.length} · `:'')+`${q} % · Stopp`;$('bar').style.width=q+'%';}if(n<jobs.length-1&&!stop)await wait(1200);}
     ok=!stop;if(stop)toast('Gestoppt. Falls der nächste Druck Zeichensalat zeigt, Drucker kurz aus- und einschalten.');
   }catch(e){char=null;btErr(e);}printing=false;lab.textContent='Drucken';$('bar').style.width=0;chip();return ok;}
 $('print').onclick=async()=>{if(!BT)return saveImg();if(printing){stop=true;return;}const n=copies;if(await send(Array(n).fill(job())))toast(n>1?n+' Kopien an den Drucker gesendet':'An den Drucker gesendet');copies=1;$('copies').value=1;};
-$('dens').onchange=()=>{prefs.dens=+$('dens').value;savePrefs();preview();};$('copies').onchange=()=>copies=+$('copies').value;$('dens').value=prefs.dens;$('pvBT').hidden=!BT;
+$('dens').onchange=()=>{prefs.dens=+$('dens').value;savePrefs();preview();};$('copies').onchange=()=>copies=+$('copies').value;$('dens').value=prefs.dens;$('meth').value=prefs.meth||1;$('meth').onchange=()=>{prefs.meth=+$('meth').value;savePrefs();};$('pvBT').hidden=!BT;
 $('test').onclick=async()=>{$('pv').close();if(printing)return;if(await send([1,2,4].map((d,i)=>job(testSheet(d,!i),d))))$('which').showModal();};
 for(const d in DENS)$('whichRow').append(el('button',{textContent:DENS[d],onclick:()=>{prefs.dens=+d;savePrefs();$('dens').value=d;$('which').close();toast('Druckstärke „'+DENS[d]+'“ gemerkt');}}));$('whichNo').onclick=()=>$('which').close();
 $('zoom').onclick=()=>{const w=document.body.classList.toggle('wide');$('zoom').setAttribute('aria-pressed',w);paint();};
